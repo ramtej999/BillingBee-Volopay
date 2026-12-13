@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: billingbee-backend
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix shared install && npm --prefix server-core install && npm --prefix backend install && npm --prefix backend run build
+    startCommand: npm --prefix backend run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: billingbee-mcp
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix shared install && npm --prefix server-core install && npm --prefix mcp-server install && npm --prefix mcp-server run build
+    startCommand: npm --prefix mcp-server run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: MCP_ALLOWED_ORIGINS
+        value: "*"
