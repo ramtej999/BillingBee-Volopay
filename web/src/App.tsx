@@ -4,6 +4,8 @@ import {
   Menu,
   Moon,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Receipt,
   Sun,
   Truck,
@@ -32,6 +34,9 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: typeof LayoutDashboard }>
 export function App() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    return localStorage.getItem('billingbee_sidebar_collapsed') === 'true';
+  });
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('billingbee_theme') as 'light' | 'dark') || 'light';
   });
@@ -40,6 +45,10 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('billingbee_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('billingbee_sidebar_collapsed', String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
 
   const currentTitle = NAV_ITEMS.find((n) => n.id === activeTab)?.label || 'Dashboard';
 
@@ -50,13 +59,22 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''} ${sidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="brand">
           <img src="/branding-logo.jpg" alt="BillingBee" className="brand-logo" />
-          <div>
+          <div className="brand-text">
             <div className="brand-title">BillingBee</div>
             <div className="brand-subtitle">Medical Shop Suite</div>
           </div>
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setSidebarCollapsed((prev) => !prev)}
+            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
           <button
             className="mobile-menu-btn"
             style={{ marginLeft: 'auto' }}
@@ -74,15 +92,17 @@ export function App() {
                 key={item.id}
                 className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
                 onClick={() => selectTab(item.id)}
+                title={sidebarCollapsed ? item.label : undefined}
+                aria-label={item.label}
               >
                 <Icon size={18} />
-                <span>{item.label}</span>
+                <span className="nav-label">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="muted" style={{ fontSize: '0.75rem', padding: '0 8px' }}>
+        <div className="muted sidebar-footer" style={{ fontSize: '0.75rem', padding: '0 8px' }}>
           Shared NeonDB Cloud • MCP Connected
         </div>
       </aside>
