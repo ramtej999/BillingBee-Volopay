@@ -207,7 +207,7 @@ BillingBee - Volopay/
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/ramtej999/BillingBee-Volopay.git
 cd "BillingBee - Volopay"
 ```
 
